@@ -10,11 +10,19 @@
 <div class="container py-5">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2 class="fw-bold">Customers</h2>
-        <a href="{% url 'add_customer' %}" class="btn btn-primary">Add Customer</a>
+        <div class="d-flex gap-2">
+            <a href="{% url 'add_contact_log' %}" class="btn btn-outline-primary">Add Contact Log</a>
+            <a href="{% url 'add_customer' %}" class="btn btn-primary">Add Customer</a>
+        </div>
     </div>
-    {% for message in messages %}
-        <div class="alert alert-success">{{ message }}</div>
-    {% endfor %}
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
     <div class="card shadow-sm">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">

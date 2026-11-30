@@ -12,6 +12,11 @@ urlpatterns = [
     path('customers/', views.customer_list_view, name='customer_list'),
     path('customers/add/', views.add_customer_view, name='add_customer'),
     path(
+        'contact-logs/add/',
+        views.add_contact_log_view,
+        name='add_contact_log',
+    ),
+    path(
         'customers/<int:pk>/edit/',
         views.edit_customer_view,
         name='edit_customer',

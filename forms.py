@@ -2,7 +2,14 @@ from django import forms
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 
-from .models import Category, Customer, Product
+from .models import (
+    Category,
+    Contact,
+    ContactLog,
+    Customer,
+    Employee,
+    Product,
+)
 
 
 class CategoryForm(forms.ModelForm):
@@ -142,3 +149,54 @@ class CustomerForm(forms.ModelForm):
     elif not self.instance.pk:
       self.add_error('password', 'Password is required.')
     return cleaned_data
+
+
+class ContactForm(forms.ModelForm):
+
+  class Meta:
+    model = Contact
+    fields = ['name', 'email', 'message']
+    widgets = {
+        'name': forms.TextInput(
+            attrs={'class': 'form-control', 'placeholder': 'Enter your name'}
+        ),
+        'email': forms.EmailInput(
+            attrs={'class': 'form-control', 'placeholder': 'you@example.com'}
+        ),
+        'message': forms.Textarea(
+            attrs={
+                'class': 'form-control',
+                'rows': 4,
+                'placeholder': 'How can we help?',
+            }
+        ),
+    }
+
+
+class ContactLogForm(forms.ModelForm):
+
+  class Meta:
+    model = ContactLog
+    fields = ['employee', 'customer', 'message']
+    widgets = {
+        'employee': forms.Select(attrs={'class': 'form-select'}),
+        'customer': forms.Select(attrs={'class': 'form-select'}),
+        'message': forms.Textarea(
+            attrs={
+                'class': 'form-control',
+                'rows': 4,
+                'placeholder': 'Add notes about this contact',
+            }
+        ),
+    }
+
+  def __init__(self, *args, user, **kwargs):
+    super().__init__(*args, **kwargs)
+    self.fields['employee'].queryset = Employee.objects.filter(
+        is_active=True
+    ).order_by('name')
+    self.fields['employee'].empty_label = '-- Select Employee --'
+    self.fields['customer'].queryset = Customer.objects.filter(
+        creator=user
+    ).order_by('name')
+    self.fields['customer'].empty_label = '-- Select Customer --'

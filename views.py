@@ -9,8 +9,13 @@ from django.core.paginator import Paginator
 from django.core.mail import send_mail
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import CategoryForm, CustomerForm, ProductForm
-from .models import Category, Customer, Employee, Product
+from .forms import (
+    CategoryForm,
+    ContactLogForm,
+    CustomerForm,
+    ProductForm,
+)
+from .models import Category, ContactLog, Customer, Employee, Product
 
 
 # ==========================================
@@ -178,8 +183,14 @@ def add_customer_view(request):
       customer.creator = request.user
       customer.password = make_password(form.cleaned_data['password'])
       customer.save()
-      messages.success(request, f'Customer "{customer.name}" registered successfully!')
+      messages.success(
+          request, f'Customer "{customer.name}" registered successfully!'
+      )
       return redirect('customer_list')
+    messages.error(
+        request,
+        'Unable to register customer. Please correct the errors below.',
+    )
   else:
     form = CustomerForm()
 
@@ -199,8 +210,14 @@ def edit_customer_view(request, pk):
       if password:
         customer.password = make_password(password)
       customer.save()
-      messages.success(request, f'Customer "{customer.name}" updated successfully!')
+      messages.success(
+          request, f'Customer "{customer.name}" updated successfully!'
+      )
       return redirect('customer_list')
+    messages.error(
+        request,
+        'Unable to update customer. Please correct the errors below.',
+    )
   else:
     form = CustomerForm(instance=customer)
 
@@ -209,6 +226,26 @@ def edit_customer_view(request, pk):
       'main/edit_customer.html',
       {'form': form, 'customer': customer},
   )
+
+
+def add_contact_log_view(request):
+  if not request.user.is_authenticated:
+    return redirect('login')
+
+  if request.method == 'POST':
+    form = ContactLogForm(request.POST, user=request.user)
+    if form.is_valid():
+      form.save()
+      messages.success(request, 'Contact log saved successfully.')
+      return redirect('customer_list')
+    messages.error(
+        request,
+        'Unable to save contact log. Please correct the errors below.',
+    )
+  else:
+    form = ContactLogForm(user=request.user)
+
+  return render(request, 'main/add_contact_log.html', {'form': form})
 
 
 def delete_customer_view(request, pk):
