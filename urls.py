@@ -17,6 +17,11 @@ urlpatterns = [
         name='add_contact_log',
     ),
     path(
+        'contact-logs/',
+        views.contact_log_list_view,
+        name='contact_log_list',
+    ),
+    path(
         'customers/<int:pk>/edit/',
         views.edit_customer_view,
         name='edit_customer',

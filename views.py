@@ -248,6 +248,22 @@ def add_contact_log_view(request):
   return render(request, 'main/add_contact_log.html', {'form': form})
 
 
+def contact_log_list_view(request):
+  if not request.user.is_authenticated:
+    return redirect('login')
+
+  contact_logs = (
+      ContactLog.objects.filter(customer__creator=request.user)
+      .select_related('employee', 'customer')
+      .order_by('-created_at', '-pk')
+  )
+  return render(
+      request,
+      'main/contact_log_list.html',
+      {'contact_logs': contact_logs},
+  )
+
+
 def delete_customer_view(request, pk):
   if not request.user.is_authenticated:
     return redirect('login')

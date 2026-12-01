@@ -75,6 +75,11 @@ class Contact(models.Model):
 
 
 class ContactLog(models.Model):
+  class ContactType(models.TextChoices):
+    CALL = 'call', 'Call'
+    EMAIL = 'email', 'Email'
+    MEETING = 'meeting', 'Meeting'
+
   employee = models.ForeignKey(
       Employee,
       on_delete=models.SET_NULL,
@@ -85,6 +90,9 @@ class ContactLog(models.Model):
       Customer, on_delete=models.CASCADE, related_name='contact_logs'
   )
   message = models.TextField()
+  contact_type = models.CharField(
+      max_length=10, choices=ContactType.choices, default=ContactType.CALL
+  )
   created_at = models.DateTimeField(auto_now_add=True)
 
   def __str__(self):
