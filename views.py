@@ -11,6 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import (
     CategoryForm,
+    ContactLogFilterForm,
     ContactLogForm,
     CustomerForm,
     ProductForm,
@@ -252,15 +253,46 @@ def contact_log_list_view(request):
   if not request.user.is_authenticated:
     return redirect('login')
 
+  contact_logs = ContactLog.objects.filter(
+      customer__creator=request.user
+  ).select_related('employee', 'customer')
+  filter_form = ContactLogFilterForm(
+      request.GET or None, user=request.user
+  )
+  if filter_form.is_valid():
+    employee = filter_form.cleaned_data['employee']
+    customer = filter_form.cleaned_data['customer']
+    if employee:
+      contact_logs = contact_logs.filter(employee=employee)
+    if customer:
+      contact_logs = contact_logs.filter(customer=customer)
+
+  return render(
+      request,
+      'main/contact_log_list.html',
+      {
+          'contact_logs': contact_logs.order_by('-created_at', '-pk'),
+          'filter_form': filter_form,
+      },
+  )
+
+
+def customer_contact_history_view(request, pk):
+  if not request.user.is_authenticated:
+    return redirect('login')
+
+  customer = get_object_or_404(Customer, pk=pk, creator=request.user)
   contact_logs = (
-      ContactLog.objects.filter(customer__creator=request.user)
-      .select_related('employee', 'customer')
+      customer.contact_logs.select_related('employee', 'customer')
       .order_by('-created_at', '-pk')
   )
   return render(
       request,
       'main/contact_log_list.html',
-      {'contact_logs': contact_logs},
+      {
+          'contact_logs': contact_logs,
+          'customer': customer,
+      },
   )
 
 

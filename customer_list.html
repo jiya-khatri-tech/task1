@@ -42,6 +42,7 @@
                         </td>
                         <td>{{ customer.created_at|date:"M d, Y" }}</td>
                         <td>
+                            <a href="{% url 'customer_contact_history' customer.pk %}" class="btn btn-sm btn-outline-info">View Contact History</a>
                             <a href="{% url 'edit_customer' customer.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
                             <a href="{% url 'delete_customer' customer.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
                         </td>

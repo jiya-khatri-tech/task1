@@ -177,10 +177,11 @@ class ContactLogForm(forms.ModelForm):
 
   class Meta:
     model = ContactLog
-    fields = ['employee', 'customer', 'message']
+    fields = ['employee', 'customer', 'contact_type', 'message']
     widgets = {
         'employee': forms.Select(attrs={'class': 'form-select'}),
         'customer': forms.Select(attrs={'class': 'form-select'}),
+        'contact_type': forms.Select(attrs={'class': 'form-select'}),
         'message': forms.Textarea(
             attrs={
                 'class': 'form-control',
@@ -200,3 +201,31 @@ class ContactLogForm(forms.ModelForm):
         creator=user
     ).order_by('name')
     self.fields['customer'].empty_label = '-- Select Customer --'
+
+
+class ContactLogFilterForm(forms.Form):
+  employee = forms.ModelChoiceField(
+      queryset=Employee.objects.none(),
+      required=False,
+      empty_label='All employees',
+      widget=forms.Select(attrs={'class': 'form-select'}),
+  )
+  customer = forms.ModelChoiceField(
+      queryset=Customer.objects.none(),
+      required=False,
+      empty_label='All customers',
+      widget=forms.Select(attrs={'class': 'form-select'}),
+  )
+
+  def __init__(self, *args, user, **kwargs):
+    super().__init__(*args, **kwargs)
+    self.fields['employee'].queryset = (
+        Employee.objects.filter(
+            contact_logs__customer__creator=user
+        )
+        .distinct()
+        .order_by('name')
+    )
+    self.fields['customer'].queryset = Customer.objects.filter(
+        creator=user
+    ).order_by('name')
